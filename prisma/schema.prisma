@@ -1,0 +1,55 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  SHIPPED
+  DELIVERED
+  CANCELED
+}
+
+model Order {
+  id                    String          @id @default(uuid())
+  number                String          @unique
+  estimatedDeliveryDate DateTime
+  status                OrderStatus     @default(PENDING)
+  customerName          String
+  customerDocument      String
+  createdAt             DateTime        @default(now())
+  updatedAt             DateTime        @updatedAt
+  deletedAt             DateTime?
+  deliveryAddress       DeliveryAddress?
+  orderItems            OrderItem[]
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model DeliveryAddress {
+  id         String @id @default(uuid())
+  orderId    String @unique
+  order      Order  @relation(fields: [orderId], references: [id])
+  street     String
+  number     String?
+  complement String?
+  district   String?
+  city       String
+  state      String
+  zipCode    String
+}
+
+model OrderItem {
+  id          String @id @default(uuid())
+  orderId     String
+  order       Order  @relation(fields: [orderId], references: [id])
+  description String
+  priceCents  Int
+  quantity    Int    @default(1)
+}
